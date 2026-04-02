@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Nex Store | Premium App Hub</title>
+    <!-- Tailwind CSS + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- ImageKit.io SDK -->
+    <script src="https://unpkg.com/imagekit-javascript/dist/imagekit.min.js"></script>
+    <style>
+        /* Custom animations & glassmorphism */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .glass-panel {
+            background: rgba(15, 25, 45, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            border-radius: 1.5rem;
+        }
+        .neon-text {
+            text-shadow: 0 0 8px #00ccff, 0 0 16px #0066ff;
+        }
+        .bottom-nav a.active i, .bottom-nav a.active span {
+            color: #0ff;
+            text-shadow: 0 0 8px cyan;
+        }
+        /* New Box Card Design */
+        .box-card {
+            background: rgba(20, 28, 40, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        .box-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 255, 255, 0.6);
+            box-shadow: 0 10px 25px -5px rgba(0, 255, 255, 0.2);
+        }
+        .app-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .app-card:active {
+            transform: scale(0.97);
+        }
+        .upload-progress {
+            transition: width 0.3s ease;
+        }
+        .file-drop-zone {
+            border: 2px dashed rgba(0, 255, 255, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .file-drop-zone:hover {
+            border-color: rgba(0, 255, 255, 0.8);
+            background: rgba(0, 255, 255, 0.05);
+        }
+        .circular-progress {
+            transform: rotate(-90deg);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.1s linear;
+        }
+        .screenshot-slider {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 12px;
+            scrollbar-width: thin;
+        }
+        .screenshot-slider::-webkit-scrollbar {
+            height: 4px;
+        }
+        .screenshot-slider img {
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            width: 140px;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+        .details-modal {
+            background: rgba(10, 15, 31, 0.95);
+            backdrop-filter: blur(20px);
+            animation: fadeInScale 0.3s ease-out;
+        }
+        /* Custom category input */
+        .custom-category-group {
+            transition: all 0.2s;
+        }
+        /* Screenshot input container */
+        .screenshot-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .screenshot-input-group input {
+            flex: 1;
+        }
+        .add-screenshot-btn, .remove-screenshot-btn {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .add-screenshot-btn:hover, .remove-screenshot-btn:hover {
+            background: rgba(59, 130, 246, 0.4);
+            transform: scale(1.05);
+        }
+        /* Draft button */
+        .draft-btn {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 12px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .draft-btn:hover {
+            background: rgba(245, 158, 11, 0.4);
+            transform: scale(1.05);
+        }
+        /* My Apps Card - Same Box Card Style as Home */
+        .my-app-card {
+            background: rgba(20, 28, 40, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .my-app-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 255, 255, 0.6);
+            box-shadow: 0 10px 25px -5px rgba(0, 255, 255, 0.2);
+        }
+        .downloads-counter {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        /* Category disabled state */
+        .category-select.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        /* Update Button Orange Style */
+        .btn-update {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+        }
+        .btn-update:hover {
+            background: linear-gradient(135deg, #d97706, #b45309) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.5);
+        }
+        /* Edit Button */
+        .edit-app-btn {
+            background: rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .edit-app-btn:hover {
+            background: rgba(59, 130, 246, 0.5);
+            transform: scale(1.05);
+        }
+        /* What's New Section */
+        .whats-new-section {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid #f59e0b;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+        .whats-new-title {
+            color: #f59e0b;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        /* Edit Mode Indicator */
+        .edit-mode-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* ========== APP UPDATE MODAL STYLES ========== */
+        .update-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .update-modal-card {
+            max-width: 90%;
+            width: 380px;
+            background: rgba(20, 28, 45, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 255, 255, 0.2);
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .update-modal-header {
+            position: relative;
+        }
+        .update-ad-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+        .update-timer-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 50px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+        .update-timer-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        .update-timer-countdown {
+            background: rgba(59, 130, 246, 0.8);
+            border: 1px solid #3b82f6;
+        }
+        .update-close-btn {
+            background: rgba(239, 68, 68, 0.8);
+        }
+        .update-close-btn:hover {
+            background: rgba(239, 68, 68, 1);
+        }
+        .update-modal-content {
+            padding: 1.5rem;
+        }
+        .update-version-badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            border-radius: 50px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #60a5fa;
+            margin-bottom: 12px;
+        }
+        .update-whatsnew-list {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .update-whatsnew-list p {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+        }
+        .update-now-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: none;
+            padding: 14px;
+            border-radius: 1rem;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        .update-now-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-[#0a0f1f] to-[#0a1428] text-gray-200 font-sans antialiased">
+
+    <!-- MAIN APP -->
+    <div id="mainApp" class="max-w-md mx-auto relative pb-20 min-h-screen">
+        <!-- Header -->
+        <div class="px-4 pt-6 pb-2 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-extrabold bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent">NEX STORE</h1>
+                <p class="text-xs text-gray-400">premium apps · verified safety</p>
+            </div>
+            <div id="userStatusBadge" class="text-xs bg-gray-800/50 px-3 py-1 rounded-full cursor-pointer" onclick="document.getElementById('authModal').classList.remove('hidden')">
+                <i class="fas fa-user-circle mr-1"></i><span>Guest</span>
+            </div>
+        </div>
+
+        <!-- Dynamic Screens -->
+        <div id="homeScreen" class="px-3 mt-2"></div>
+        <div id="searchScreen" class="px-3 mt-2 hidden"></div>
+        <div id="uploadScreen" class="px-3 mt-2 hidden"></div>
+        <div id="profileScreen" class="px-3 mt-2 hidden"></div>
+
+        <!-- App Details Modal -->
+        <div id="appDetailsModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+            <div class="min-h-screen px-4 py-6 flex items-center justify-center">
+                <div class="absolute inset-0 bg-black/80 backdrop-blur-md" onclick="closeAppDetails()"></div>
+                <div class="details-modal glass-panel rounded-3xl max-w-md w-full p-6 relative z-10 shadow-2xl border border-cyan-500/50">
+                    <button onclick="closeAppDetails()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
+                    <div id="detailContent" class="space-y-5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-gray-900/90 backdrop-blur-lg border-t border-cyan-500/30 rounded-t-2xl py-2 px-4 flex justify-around bottom-nav z-30">
+            <a href="#" data-screen="home" class="flex flex-col items-center text-gray-400 transition active"><i class="fas fa-home text-xl"></i><span class="text-xs mt-1">Home</span></a>
+            <a href="#" data-screen="search" class="flex flex-col items-center text-gray-400 transition"><i class="fas fa-search text-xl"></i><span class="text-xs mt-1">Search</span></a>
+            <a href="#" data-screen="upload" class="flex flex-col items-center text-gray-400 transition"><i class="fas fa-cloud-upload-alt text-xl"></i><span class="text-xs mt-1">Upload</span></a>
+            <a href="#" data-screen="profile" class="flex flex-col items-center text-gray-400 transition"><i class="fas fa-user text-xl"></i><span class="text-xs mt-1">Profile</span></a>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden transition-all">
+        <div class="glass-panel w-[90%] max-w-sm p-6 rounded-2xl border border-cyan-400 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="authTitle" class="text-2xl font-bold neon-text">Login</h2>
+                <i class="fas fa-times-circle text-gray-400 text-xl cursor-pointer" onclick="closeAuthModal()"></i>
+            </div>
+            <div id="loginFields">
+                <input type="email" id="loginEmail" placeholder="Email" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3 mb-3 text-white">
+                <div class="relative mb-4">
+                    <input type="password" id="loginPassword" placeholder="Password" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3 pr-10">
+                    <i class="fas fa-eye-slash absolute right-3 top-4 text-gray-400 cursor-pointer toggle-pwd"></i>
+                </div>
+                <button id="doLoginBtn" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 py-2 rounded-xl font-bold">Sign In</button>
+                <p class="text-center text-sm mt-3">No account? <span id="showSignupLink" class="text-cyan-400 font-semibold cursor-pointer">Create one</span></p>
+            </div>
+            <div id="signupFields" class="hidden">
+                <input type="text" id="signupName" placeholder="Full Name" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3 mb-3">
+                <input type="email" id="signupEmail" placeholder="Email" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3 mb-3">
+                <div class="relative mb-4">
+                    <input type="password" id="signupPassword" placeholder="Password" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3 pr-10">
+                    <i class="fas fa-eye-slash absolute right-3 top-4 text-gray-400 cursor-pointer toggle-pwd"></i>
+                </div>
+                <button id="doSignupBtn" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 py-2 rounded-xl font-bold">Sign Up</button>
+                <p class="text-center text-sm mt-3">Already have account? <span id="showLoginLink" class="text-cyan-400 font-semibold cursor-pointer">Login</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== APP UPDATE MODAL (NEW - ADDED AT THE END) ========== -->
+    <div id="appUpdateModal" class="update-modal-overlay hidden">
+        <div class="update-modal-card">
+            <div class="update-modal-header" id="updateModalHeader">
+                <!-- Dynamic content: image or timer -->
+                <div id="updateTimerArea" class="update-timer-close hidden"></div>
+                <img id="updateAdImage" class="update-ad-image hidden" alt="Update Ad">
+            </div>
+            <div class="update-modal-content">
+                <div class="update-version-badge" id="updateVersionBadge">New Version</div>
+                <h2 class="text-xl font-bold text-cyan-400 mb-2">✨ New Version Available!</h2>
+                <div id="updateWhatsNewArea" class="update-whatsnew-list">
+                    <p>Loading update information...</p>
+                </div>
+                <button id="updateNowButton" class="update-now-btn">
+                    <i class="fas fa-download mr-2"></i>Update Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getDatabase, ref, set, push, onValue, get, update, remove, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2zKVuiyN_gWw9fx2dd2_vN3JxqbfgF_M",
+            authDomain: "nex-store-e97b7.firebaseapp.com",
+            databaseURL: "https://nex-store-e97b7-default-rtdb.firebaseio.com",
+            projectId: "nex-store-e97b7",
+            storageBucket: "nex-store-e97b7.firebasestorage.app",
+            messagingSenderId: "859264469464",
+            appId: "1:859264469464:web:8cc06b6d50a214e8940aad",
+            measurementId: "G-WCYY7H0WX0"
+        };
+        
+        let app;
+        if (!getApps().length) {
+            app = initializeApp(firebaseConfig);
+        } else {
+            app = getApp();
+        }
+        
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        
+        let currentUser = null;
+        let allApps = [];
+        let selectedApp = null;
+        let userPendingApps = [];
+        let userApprovedApps = [];
+        let screenshotInputs = [''];
+        let isEditMode = false;
+        let editingAppId = null;
+        
+        // ========== APP UPDATE MODAL LOGIC (NEW) ==========
+        const CURRENT_APP_VERSION = "1.0"; // Current app version - change when you release new version
+        
+        let updateModalTimer = null;
+        let updateModalCountdown = 0;
+        
+        // Function to check for updates and show modal if needed
+        async function checkForAppUpdate() {
+            try {
+                const updateConfigRef = ref(db, 'AppUpdates/current_config');
+                const snapshot = await get(updateConfigRef);
+                const config = snapshot.val();
+                
+                if (!config) {
+                    console.log("No update configuration found");
+                    return;
+                }
+                
+                // Check if update is enabled and version is newer
+                const isEnabled = config.enabled === true;
+                const remoteVersion = config.versionCode || "0";
+                const needsUpdate = isEnabled && remoteVersion !== CURRENT_APP_VERSION;
+                
+                if (!needsUpdate) {
+                    console.log(`No update needed. Current: ${CURRENT_APP_VERSION}, Remote: ${remoteVersion}, Enabled: ${isEnabled}`);
+                    return;
+                }
+                
+                console.log(`Update available! New version: ${remoteVersion}`);
+                showUpdateModal(config);
+                
+            } catch (error) {
+                console.error("Error checking for updates:", error);
+            }
+        }
+        
+        // Show the update modal with proper mode (Photo Ad or Text Only)
+        function showUpdateModal(config) {
+            const modal = document.getElementById('appUpdateModal');
+            const modalHeader = document.getElementById('updateModalHeader');
+            const timerArea = document.getElementById('updateTimerArea');
+            const adImage = document.getElementById('updateAdImage');
+            const versionBadge = document.getElementById('updateVersionBadge');
+            const whatsNewArea = document.getElementById('updateWhatsNewArea');
+            const updateBtn = document.getElementById('updateNowButton');
+            
+            const mode = config.mode || 'photo';
+            const versionCode = config.versionCode || '2.0.0';
+            const whatsNew = config.whatsNew || '• Performance improvements\n• Bug fixes\n• New features added';
+            const downloadUrl = config.downloadUrl || '';
+            const photoUrl = config.photoUrl || '';
+            const skipTimer = config.skipTimer || 5;
+            
+            // Set version badge
+            versionBadge.innerHTML = `<i class="fas fa-code-branch mr-1"></i> Version ${versionCode}`;
+            
+            // Set what's new content (preserve formatting)
+            whatsNewArea.innerHTML = `<p class="whitespace-pre-wrap">${whatsNew.replace(/\n/g, '<br>')}</p>`;
+            
+            // Setup update button
+            updateBtn.onclick = () => {
+                if (downloadUrl) {
+                    window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+                    showToast("📱 Redirecting to download page...", false);
+                } else {
+                    showToast("⚠️ Update link not available", true);
+                }
+                // Don't close modal automatically - user can close if timer exists
+            };
+            
+            if (mode === 'photo') {
+                // Photo Ad Mode - Show image and timer
+                if (photoUrl) {
+                    adImage.src = photoUrl;
+                    adImage.classList.remove('hidden');
+                    adImage.onerror = () => {
+                        adImage.src = 'https://placehold.co/380x180/3b82f6/white?text=Update+Available';
+                    };
+                } else {
+                    adImage.src = 'https://placehold.co/380x180/3b82f6/white?text=New+Update';
+                    adImage.classList.remove('hidden');
+                }
+                
+                // Setup timer countdown
+                timerArea.classList.remove('hidden');
+                timerArea.classList.add('update-timer-countdown');
+                timerArea.innerHTML = `${skipTimer}s`;
+                timerArea.style.cursor = 'default';
+                
+                updateModalCountdown = skipTimer;
+                
+                // Clear any existing timer
+                if (updateModalTimer) clearInterval(updateModalTimer);
+                
+                updateModalTimer = setInterval(() => {
+                    updateModalCountdown--;
+                    if (updateModalCountdown > 0) {
+                        timerArea.innerHTML = `${updateModalCountdown}s`;
+                    } else {
+                        // Timer reached 0 - replace with close button
+                        clearInterval(updateModalTimer);
+                        updateModalTimer = null;
+                        timerArea.classList.remove('update-timer-countdown');
+                        timerArea.classList.add('update-close-btn');
+                        timerArea.innerHTML = '<i class="fas fa-times mr-1"></i> Close';
+                        timerArea.style.cursor = 'pointer';
+                        timerArea.onclick = () => {
+                            closeUpdateModal();
+                        };
+                    }
+                }, 1000);
+                
+                timerArea.onclick = null; // Reset onclick during countdown
+                
+            } else {
+                // Text Only Mode - No image, no close button, force update
+                adImage.classList.add('hidden');
+                timerArea.classList.add('hidden');
+                // No close functionality - user must click update
+            }
+            
+            // Show modal
+            modal.classList.remove('hidden');
+            
+            // For text mode, ensure no background click closes it (blocking)
+            if (mode !== 'photo') {
+                modal.style.pointerEvents = 'auto';
+            }
+        }
+        
+        function closeUpdateModal() {
+            const modal = document.getElementById('appUpdateModal');
+            if (updateModalTimer) {
+                clearInterval(updateModalTimer);
+                updateModalTimer = null;
+            }
+            modal.classList.add('hidden');
+            modal.style.pointerEvents = '';
+        }
+        
+        // Store installed app versions in localStorage
+        const INSTALLED_VERSIONS_KEY = 'nex_installed_versions';
+        
+        function getInstalledVersion(appId) {
+            const versions = JSON.parse(localStorage.getItem(INSTALLED_VERSIONS_KEY) || '{}');
+            return versions[appId] || null;
+        }
+        
+        function setInstalledVersion(appId, version) {
+            const versions = JSON.parse(localStorage.getItem(INSTALLED_VERSIONS_KEY) || '{}');
+            versions[appId] = version;
+            localStorage.setItem(INSTALLED_VERSIONS_KEY, JSON.stringify(versions));
+        }
+        
+        // Draft key for localStorage
+        const DRAFT_KEY = 'nex_upload_draft';
+        
+        // Download tracking
+        const DOWNLOADED_KEY = 'nex_downloaded_apps';
+        function markAppDownloaded(appId) {
+            let downloaded = JSON.parse(localStorage.getItem(DOWNLOADED_KEY) || '[]');
+            if (!downloaded.includes(appId)) {
+                downloaded.push(appId);
+                localStorage.setItem(DOWNLOADED_KEY, JSON.stringify(downloaded));
+            }
+        }
+        function isAppDownloaded(appId) {
+            let downloaded = JSON.parse(localStorage.getItem(DOWNLOADED_KEY) || '[]');
+            return downloaded.includes(appId);
+        }
+        
+        // Link validator
+        function isValidDownloadLink(url) {
+            if (!url) return false;
+            const lowerUrl = url.toLowerCase();
+            return lowerUrl.includes('drive.google.com') || lowerUrl.includes('mediafire.com') || lowerUrl.includes('firebasestorage') || lowerUrl.includes('cloudflare');
+        }
+        
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-gray-800 border-l-4 ${isError ? 'border-red-500' : 'border-green-500'} rounded-lg shadow-xl px-5 py-3 z-50 text-sm max-w-[90vw]`;
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'} mr-2"></i>${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // Close Auth Modal function
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            modal.classList.add('hidden');
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('signupName').value = '';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+        }
+        window.closeAuthModal = closeAuthModal;
+        
+        // Redirect to Upload Page with Edit Mode
+        function openEditRedirect(appId, appName) {
+            console.log(`📝 Opening edit mode for app: ${appName} (${appId})`);
+            window.location.href = `?edit=${appId}`;
+        }
+        
+        // Check URL for edit parameter and load app data
+        async function checkForEditMode() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const editId = urlParams.get('edit');
+            
+            if (editId) {
+                console.log(`🔧 Edit mode detected for app ID: ${editId}`);
+                isEditMode = true;
+                editingAppId = editId;
+                
+                showScreen('upload');
+                
+                try {
+                    const appRef = ref(db, `apps/${editId}`);
+                    const snapshot = await get(appRef);
+                    
+                    if (snapshot.exists()) {
+                        const appData = snapshot.val();
+                        console.log("✅ App data loaded for editing:", appData);
+                        
+                        setTimeout(() => {
+                            populateEditForm(appData);
+                        }, 100);
+                    } else {
+                        console.error("❌ App not found for editing");
+                        showToast("App not found", true);
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                        isEditMode = false;
+                        editingAppId = null;
+                    }
+                } catch (error) {
+                    console.error("Error loading app for edit:", error);
+                    showToast("Failed to load app data", true);
+                }
+            }
+        }
+        
+        // Populate form with existing app data
+        function populateEditForm(appData) {
+            const appNameInput = document.getElementById('appName');
+            const appCategorySelect = document.getElementById('appCategory');
+            const customCategoryInput = document.getElementById('customCategory');
+            const appVersionInput = document.getElementById('appVersion');
+            const developerNameInput = document.getElementById('developerName');
+            const iconUrlInput = document.getElementById('iconUrl');
+            const descriptionInput = document.getElementById('description');
+            const whatsNewInput = document.getElementById('whatsNewUpload');
+            const downloadLinkInput = document.getElementById('downloadLink');
+            
+            if (appNameInput) appNameInput.value = appData.appName || appData.name || '';
+            if (appVersionInput) appVersionInput.value = appData.version || '1.0';
+            if (developerNameInput) developerNameInput.value = appData.developerName || appData.userName || '';
+            if (iconUrlInput) iconUrlInput.value = appData.iconUrl || '';
+            if (descriptionInput) descriptionInput.value = appData.description || '';
+            if (whatsNewInput) whatsNewInput.value = appData.whatsNew || '';
+            
+            const category = appData.category || 'Games';
+            const isCustomCategory = !['Games', 'Productivity', 'Social', 'Photography', 'Tools', 'Entertainment',
+                'Education', 'Health & Fitness', 'Music & Audio', 'News & Magazines', 'Travel & Local',
+                'Shopping', 'Business', 'Communication', 'Lifestyle', 'Weather', 'Finance',
+                'Sports', 'Books & Reference', 'Art & Design', 'Video Players', 'Personalization'].includes(category);
+            
+            if (isCustomCategory && customCategoryInput) {
+                customCategoryInput.value = category;
+                if (appCategorySelect) {
+                    appCategorySelect.classList.add('disabled');
+                    appCategorySelect.disabled = true;
+                }
+            } else if (appCategorySelect) {
+                appCategorySelect.value = category;
+            }
+            
+            const downloadLink = appData.apkUrl || appData.downloadUrl || appData.driveLink || '';
+            if (downloadLinkInput) downloadLinkInput.value = downloadLink;
+            
+            if (appData.screenshotUrls && appData.screenshotUrls.length > 0) {
+                screenshotInputs = [...appData.screenshotUrls];
+                renderScreenshotInputs();
+            }
+            
+            const uploadContainer = document.querySelector('#uploadScreen .glass-panel');
+            if (uploadContainer && !document.getElementById('editModeIndicator')) {
+                const indicator = document.createElement('div');
+                indicator.id = 'editModeIndicator';
+                indicator.className = 'edit-mode-badge text-center mb-3';
+                indicator.innerHTML = '<i class="fas fa-edit mr-1"></i> EDIT MODE: Updating existing app';
+                uploadContainer.insertBefore(indicator, uploadContainer.firstChild);
+            }
+            
+            const submitBtn = document.getElementById('submitAppBtn');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-save mr-2"></i> Update App';
+                submitBtn.classList.add('btn-update');
+            }
+            
+            showToast('📝 Edit mode active - Update the fields you want to change', false);
+        }
+        
+        // Download function
+        async function handleDownload(app) {
+            console.log("🚀 [Download Initiated] for:", app.appName);
+            
+            try {
+                if (!app) {
+                    showToast("App data not found", true);
+                    return false;
+                }
+                
+                let downloadUrl = null;
+                if (app.apkUrl) downloadUrl = app.apkUrl;
+                else if (app.downloadUrl) downloadUrl = app.downloadUrl;
+                else if (app.driveLink) downloadUrl = app.driveLink;
+                else if (app.url) downloadUrl = app.url;
+                else if (app.link) downloadUrl = app.link;
+                
+                if (!downloadUrl || downloadUrl === '#') {
+                    showToast("Download link not available", true);
+                    return false;
+                }
+                
+                if (!isValidDownloadLink(downloadUrl)) {
+                    showToast("Only Google Drive and MediaFire links are supported", true);
+                    return false;
+                }
+                
+                const installedVersion = getInstalledVersion(app.id);
+                const isUpdate = installedVersion && installedVersion !== app.version;
+                
+                if (!isAppDownloaded(app.id) || isUpdate) {
+                    markAppDownloaded(app.id);
+                    await incrementDownloadCount(app.id);
+                    setInstalledVersion(app.id, app.version);
+                    
+                    if (isUpdate) {
+                        showToast(`🔄 Updating ${app.appName} to version ${app.version}...`, false);
+                    } else {
+                        showToast(`📱 Downloading ${app.appName}...`, false);
+                    }
+                } else {
+                    showToast(`📂 Opening ${app.appName}...`, false);
+                }
+                
+                const newWindow = window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+                if (!newWindow) {
+                    const hiddenLink = document.createElement('a');
+                    hiddenLink.href = downloadUrl;
+                    hiddenLink.target = '_blank';
+                    hiddenLink.rel = 'noopener,noreferrer';
+                    document.body.appendChild(hiddenLink);
+                    hiddenLink.click();
+                    document.body.removeChild(hiddenLink);
+                }
+                
+                setTimeout(() => closeAppDetails(), 800);
+                return true;
+            } catch (error) {
+                console.error("Download error:", error);
+                showToast(`Download failed: ${error.message}`, true);
+                return false;
+            }
+        }
+        
+        async function incrementDownloadCount(appId) {
+            try {
+                const appRef = ref(db, `apps/${appId}`);
+                const snapshot = await get(appRef);
+                if (snapshot.exists()) {
+                    const currentDownloads = snapshot.val().downloads || 0;
+                    await update(appRef, { downloads: currentDownloads + 1 });
+                }
+            } catch (error) {
+                console.error("Failed to update download count:", error);
+            }
+        }
+        
+        // Load user's uploaded apps
+        function loadUserApps() {
+            if (!currentUser) return;
+            
+            const pendingRef = ref(db, 'pending_apps');
+            onValue(pendingRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    userPendingApps = Object.entries(data)
+                        .map(([id, val]) => ({ id, ...val, source: 'pending' }))
+                        .filter(app => app.userId === currentUser.uid);
+                } else {
+                    userPendingApps = [];
+                }
+                if (document.getElementById('profileScreen') && !document.getElementById('profileScreen').classList.contains('hidden')) {
+                    renderProfileScreen();
+                }
+            });
+            
+            const appsRef = ref(db, 'apps');
+            onValue(appsRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    userApprovedApps = Object.entries(data)
+                        .map(([id, val]) => ({ 
+                            id, 
+                            ...val, 
+                            source: 'approved',
+                            appName: val.name || val.appName,
+                            apkUrl: val.downloadUrl || val.driveLink || val.apkUrl,
+                            iconUrl: val.iconUrl || val.logoUrl,
+                            whatsNew: val.whatsNew || ''
+                        }))
+                        .filter(app => {
+                            const matchesUserId = app.userId === currentUser.uid;
+                            const matchesEmail = app.userEmail === currentUser.email;
+                            const matchesUserName = app.userName === currentUser.displayName || app.userName === currentUser.email;
+                            return matchesUserId || matchesEmail || matchesUserName;
+                        });
+                } else {
+                    userApprovedApps = [];
+                }
+                if (document.getElementById('profileScreen') && !document.getElementById('profileScreen').classList.contains('hidden')) {
+                    renderProfileScreen();
+                }
+            });
+        }
+        
+        // Load approved apps for home screen
+        function loadApprovedApps() {
+            const appsRef = ref(db, 'apps');
+            onValue(appsRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    allApps = Object.entries(data)
+                        .map(([id, val]) => ({ 
+                            id, 
+                            ...val,
+                            appName: val.name || val.appName || 'Unnamed App',
+                            apkUrl: val.downloadUrl || val.driveLink || val.apkUrl,
+                            iconUrl: val.iconUrl || val.logoUrl,
+                            description: val.description || val.appDescription,
+                            downloads: val.downloads || 0,
+                            whatsNew: val.whatsNew || ''
+                        }))
+                        .filter(app => {
+                            const isActive = app.status === 'active' || app.status === 'approved' || !app.status;
+                            return isActive;
+                        });
+                    renderHome();
+                    if (document.getElementById('searchScreen') && !document.getElementById('searchScreen').classList.contains('hidden')) {
+                        window.renderSearch?.(document.getElementById('searchInput')?.value || '');
+                    }
+                } else {
+                    renderHome();
+                }
+            });
+        }
+        
+        // Save draft functions
+        function saveDraft() {
+            const draftData = {
+                appName: document.getElementById('appName')?.value || '',
+                appCategory: document.getElementById('appCategory')?.value || 'Games',
+                customCategory: document.getElementById('customCategory')?.value || '',
+                appVersion: document.getElementById('appVersion')?.value || '',
+                developerName: document.getElementById('developerName')?.value || '',
+                iconUrl: document.getElementById('iconUrl')?.value || '',
+                description: document.getElementById('description')?.value || '',
+                downloadLink: document.getElementById('downloadLink')?.value || '',
+                screenshotUrls: screenshotInputs.filter(url => url && url.trim())
+            };
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(draftData));
+            showToast('📝 Draft saved successfully!', false);
+        }
+        
+        function loadDraft() {
+            const draft = localStorage.getItem(DRAFT_KEY);
+            if (draft) {
+                const data = JSON.parse(draft);
+                if (data.appName && confirm('Load saved draft? Unsaved changes will be lost.')) {
+                    document.getElementById('appName').value = data.appName || '';
+                    document.getElementById('appCategory').value = data.appCategory || 'Games';
+                    document.getElementById('customCategory').value = data.customCategory || '';
+                    document.getElementById('appVersion').value = data.appVersion || '';
+                    document.getElementById('developerName').value = data.developerName || '';
+                    document.getElementById('iconUrl').value = data.iconUrl || '';
+                    document.getElementById('description').value = data.description || '';
+                    document.getElementById('downloadLink').value = data.downloadLink || '';
+                    
+                    if (data.customCategory && data.customCategory.trim()) {
+                        document.getElementById('appCategory').classList.add('disabled');
+                        document.getElementById('appCategory').disabled = true;
+                    } else {
+                        document.getElementById('appCategory').classList.remove('disabled');
+                        document.getElementById('appCategory').disabled = false;
+                    }
+                    
+                    if (data.screenshotUrls && data.screenshotUrls.length) {
+                        screenshotInputs = [...data.screenshotUrls];
+                        renderScreenshotInputs();
+                    }
+                    showToast('📂 Draft loaded successfully!', false);
+                }
+            }
+        }
+        
+        function clearDraft() {
+            localStorage.removeItem(DRAFT_KEY);
+        }
+        
+        function renderScreenshotInputs() {
+            const container = document.getElementById('screenshotContainer');
+            if (!container) return;
+            let html = '';
+            screenshotInputs.forEach((url, index) => {
+                html += `
+                    <div class="screenshot-input-group">
+                        <input type="url" class="screenshot-url w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3" placeholder="Screenshot URL ${index + 1}" value="${url || ''}">
+                        ${index === screenshotInputs.length - 1 && screenshotInputs.length < 5 ? 
+                            `<button type="button" class="add-screenshot-btn" onclick="addScreenshotInput()">
+                                <i class="fas fa-plus"></i>
+                            </button>` : ''}
+                        ${screenshotInputs.length > 1 ? 
+                            `<button type="button" class="remove-screenshot-btn" onclick="removeScreenshotInput(${index})">
+                                <i class="fas fa-minus"></i>
+                            </button>` : ''}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            document.querySelectorAll('.screenshot-url').forEach((input, idx) => {
+                input.addEventListener('input', (e) => {
+                    screenshotInputs[idx] = e.target.value;
+                });
+            });
+        }
+        
+        window.addScreenshotInput = function() {
+            if (screenshotInputs.length < 5) {
+                screenshotInputs.push('');
+                renderScreenshotInputs();
+            } else {
+                showToast('Maximum 5 screenshots allowed', true);
+            }
+        };
+        
+        window.removeScreenshotInput = function(index) {
+            screenshotInputs.splice(index, 1);
+            renderScreenshotInputs();
+        };
+        
+        function initCategoryLogic() {
+            const categorySelect = document.getElementById('appCategory');
+            const customCategoryInput = document.getElementById('customCategory');
+            if (customCategoryInput) {
+                customCategoryInput.addEventListener('input', (e) => {
+                    if (e.target.value.trim()) {
+                        categorySelect.classList.add('disabled');
+                        categorySelect.disabled = true;
+                    } else {
+                        categorySelect.classList.remove('disabled');
+                        categorySelect.disabled = false;
+                    }
+                });
+            }
+        }
+        
+        // Profile Screen
+        function renderProfileScreen() {
+            if (!currentUser) {
+                document.getElementById('profileScreen').innerHTML = `
+                    <div class="glass-panel p-6 text-center">
+                        <i class="fas fa-user-circle text-5xl mb-3 text-cyan-400"></i>
+                        <p class="mb-4">Please login to view profile</p>
+                        <button onclick="document.getElementById('authModal').classList.remove('hidden')" class="bg-cyan-600 px-6 py-2 rounded-full">Login</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            const allUserApps = [...userPendingApps, ...userApprovedApps];
+            
+            let myAppsHtml = '';
+            if (allUserApps.length > 0) {
+                myAppsHtml = allUserApps.map(app => {
+                    const status = app.source === 'pending' ? '⏳ Pending Review' : '✅ Approved';
+                    const statusColor = app.source === 'pending' ? 'text-yellow-400' : 'text-green-400';
+                    const downloads = app.downloads || 0;
+                    const iconUrl = app.iconUrl || 'https://placehold.co/80/3b82f6/white?text=' + encodeURIComponent(app.appName?.charAt(0) || 'A');
+                    
+                    return `
+                        <div class="box-card p-3 cursor-pointer text-center flex flex-col items-center relative">
+                            ${app.source === 'approved' ? `
+                                <button class="edit-app-btn absolute top-2 right-2" onclick="event.stopPropagation(); window.location.href='?edit=${app.id}'">
+                                    <i class="fas fa-edit mr-1"></i>Edit
+                                </button>
+                            ` : ''}
+                            <img src="${iconUrl}" class="w-20 h-20 rounded-2xl object-cover mb-2 border border-cyan-500/30" onerror="this.src='https://placehold.co/80/3b82f6/white?text=App'">
+                            <p class="font-semibold text-sm truncate w-full">${app.appName || 'Unnamed App'}</p>
+                            <p class="text-xs text-cyan-400 mb-1">${app.category || 'General'} • v${app.version || '1.0'}</p>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs ${statusColor}"><i class="fas ${app.source === 'pending' ? 'fa-clock' : 'fa-check-circle'} mr-1"></i>${status}</span>
+                                <span class="downloads-counter text-xs"><i class="fas fa-download mr-1"></i>${downloads.toLocaleString()}</span>
+                            </div>
+                            <button class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 text-xs font-semibold py-1.5 rounded-full hover:scale-105 transition" onclick="window.openAppDetails('${app.id}')">View Details</button>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                myAppsHtml = `<div class="col-span-2 text-center py-10 text-gray-400">
+                                <i class="fas fa-cloud-upload-alt text-5xl mb-3"></i>
+                                <p>No apps uploaded yet</p>
+                                <p class="text-xs mt-1">Go to Upload section to submit your first app!</p>
+                            </div>`;
+            }
+            
+            document.getElementById('profileScreen').innerHTML = `
+                <div class="space-y-4">
+                    <div class="glass-panel p-5 text-center">
+                        <div class="relative inline-block">
+                            <i class="fas fa-user-circle text-6xl text-cyan-400"></i>
+                            <div class="absolute bottom-0 right-0 bg-green-500 rounded-full w-4 h-4 border-2 border-gray-900"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mt-2">${currentUser.displayName || 'User'}</h3>
+                        <p class="text-sm text-gray-400">${currentUser.email}</p>
+                        <p class="text-xs text-cyan-400 mt-1"><i class="fas fa-calendar mr-1"></i>Member since ${new Date().getFullYear()}</p>
+                        <button id="logoutBtn" class="mt-4 bg-red-600/50 px-5 py-2 rounded-full text-sm hover:bg-red-600 transition">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                    
+                    <div class="glass-panel p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold">
+                                <i class="fas fa-mobile-alt mr-2 text-cyan-400"></i>My Applications
+                            </h3>
+                            <span class="text-xs text-gray-400">${allUserApps.length} total</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            ${myAppsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const logoutBtn = document.getElementById('logoutBtn');
+            if(logoutBtn) logoutBtn.onclick = () => auth.signOut();
+        }
+        
+        // Upload Screen
+        function renderUploadScreen() {
+            if (!currentUser) {
+                document.getElementById('uploadScreen').innerHTML = `
+                    <div class="glass-panel p-6 text-center">
+                        <i class="fas fa-lock text-4xl mb-3 text-cyan-400"></i>
+                        <p class="mb-4">Please login to upload apps</p>
+                        <button onclick="document.getElementById('authModal').classList.remove('hidden')" class="bg-cyan-600 px-6 py-2 rounded-full">Login</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            const categoryOptions = [
+                "Games", "Productivity", "Social", "Photography", "Tools", "Entertainment",
+                "Education", "Health & Fitness", "Music & Audio", "News & Magazines", "Travel & Local",
+                "Shopping", "Business", "Communication", "Lifestyle", "Weather", "Finance",
+                "Sports", "Books & Reference", "Art & Design", "Video Players", "Personalization"
+            ];
+            
+            let categoriesHtml = categoryOptions.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            
+            document.getElementById('uploadScreen').innerHTML = `
+                <div class="glass-panel p-5 space-y-5">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold neon-text">📤 ${isEditMode ? 'Update App' : 'Submit Your App'}</h2>
+                        <div class="flex gap-2">
+                            ${!isEditMode ? `
+                                <button id="loadDraftBtn" class="draft-btn px-3 py-2" title="Load Draft">
+                                    <i class="fas fa-folder-open"></i>
+                                </button>
+                                <button id="saveDraftBtn" class="draft-btn px-3 py-2" title="Save Draft">
+                                    <i class="fas fa-save"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 text-center">${isEditMode ? 'Update your app details below' : 'Provide Drive/Mediafire link • Admin reviews before publishing'}</p>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">App Name *</label>
+                        <input type="text" id="appName" placeholder="e.g., Nex Messenger" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Category *</label>
+                        <select id="appCategory" class="category-select w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3">
+                            ${categoriesHtml}
+                        </select>
+                        <div class="mt-2 custom-category-group">
+                            <label class="block text-xs text-gray-400 mb-1">Or Custom Category</label>
+                            <input type="text" id="customCategory" placeholder="Enter custom category name" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-2 text-sm">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Version *</label>
+                        <input type="text" id="appVersion" placeholder="1.0.0" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Developer Name *</label>
+                        <input type="text" id="developerName" placeholder="Your name/studio" value="${currentUser.displayName || ''}" class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">App Icon URL *</label>
+                        <input type="url" id="iconUrl" placeholder="https://..." class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3">
+                        <p class="text-xs text-gray-500 mt-1">Square image recommended (512x512px)</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Screenshots (Max 5)</label>
+                        <div id="screenshotContainer"></div>
+                        <p class="text-xs text-gray-500 mt-1">Add up to 5 screenshot URLs</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">App Description</label>
+                        <textarea id="description" rows="4" placeholder="Describe your app features..." class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3"></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">What's New (Optional)</label>
+                        <textarea id="whatsNewUpload" rows="3" placeholder="Describe what's new in this version..." class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3"></textarea>
+                        <p class="text-xs text-gray-500 mt-1">This will appear in app details under "What's New" section</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Mediafire / Drive Link *</label>
+                        <input type="url" id="downloadLink" placeholder="https://drive.google.com/... or https://mediafire.com/..." class="w-full bg-gray-800/60 border border-gray-600 rounded-xl p-3">
+                        <p class="text-xs text-red-400 mt-1" id="linkErrorMsg"></p>
+                    </div>
+                    
+                    <button id="submitAppBtn" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 py-3 rounded-xl font-bold text-lg transition-all hover:scale-105">
+                        <i class="fas ${isEditMode ? 'fa-save' : 'fa-paper-plane'} mr-2"></i>${isEditMode ? 'Update App' : 'Submit for Review'}
+                    </button>
+                </div>
+            `;
+            
+            screenshotInputs = [''];
+            renderScreenshotInputs();
+            initCategoryLogic();
+            
+            const submitBtn = document.getElementById('submitAppBtn');
+            const downloadLinkInput = document.getElementById('downloadLink');
+            const linkErrorMsg = document.getElementById('linkErrorMsg');
+            const saveDraftBtn = document.getElementById('saveDraftBtn');
+            const loadDraftBtn = document.getElementById('loadDraftBtn');
+            
+            function validateLink() {
+                const link = downloadLinkInput.value.trim();
+                if (link && !isValidDownloadLink(link)) {
+                    linkErrorMsg.innerText = '❌ Invalid Link! Only drive.google.com or mediafire.com links allowed.';
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    return false;
+                } else {
+                    linkErrorMsg.innerText = '';
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    return true;
+                }
+            }
+            
+            if (downloadLinkInput) {
+                downloadLinkInput.addEventListener('input', validateLink);
+            }
+            if (saveDraftBtn) saveDraftBtn.onclick = () => saveDraft();
+            if (loadDraftBtn) loadDraftBtn.onclick = () => loadDraft();
+            
+            submitBtn.onclick = async () => {
+                const appName = document.getElementById('appName').value.trim();
+                const categorySelect = document.getElementById('appCategory').value;
+                const customCategory = document.getElementById('customCategory').value.trim();
+                const finalCategory = customCategory ? customCategory : categorySelect;
+                const version = document.getElementById('appVersion').value.trim();
+                const developerName = document.getElementById('developerName').value.trim();
+                const iconUrl = document.getElementById('iconUrl').value.trim();
+                const description = document.getElementById('description').value.trim();
+                const whatsNew = document.getElementById('whatsNewUpload').value.trim();
+                const downloadLink = document.getElementById('downloadLink').value.trim();
+                const screenshotUrls = screenshotInputs.filter(url => url && url.trim().startsWith('http'));
+                
+                if (!appName || !version || !developerName || !iconUrl || !downloadLink) {
+                    showToast('Please fill all required fields', true);
+                    return;
+                }
+                
+                if (!isValidDownloadLink(downloadLink)) {
+                    showToast('Invalid download link! Only Drive or Mediafire links are allowed.', true);
+                    return;
+                }
+                
+                try {
+                    if (isEditMode && editingAppId) {
+                        const updateData = {
+                            appName: appName,
+                            name: appName,
+                            category: finalCategory,
+                            version: version,
+                            developerName: developerName,
+                            iconUrl: iconUrl,
+                            screenshotUrls: screenshotUrls.slice(0, 5),
+                            description: description || 'No description provided',
+                            whatsNew: whatsNew || '',
+                            apkUrl: downloadLink,
+                            downloadUrl: downloadLink,
+                            driveLink: downloadLink,
+                            lastUpdated: Date.now()
+                        };
+                        
+                        await update(ref(db, `apps/${editingAppId}`), updateData);
+                        showToast('✅ App updated successfully!', false);
+                        
+                        isEditMode = false;
+                        editingAppId = null;
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                        showScreen('home');
+                    } else {
+                        const pendingData = {
+                            appName,
+                            category: finalCategory,
+                            version,
+                            appSize: "N/A",
+                            developerName,
+                            iconUrl,
+                            screenshotUrls: screenshotUrls.slice(0, 5),
+                            description: description || 'No description provided',
+                            whatsNew: whatsNew || '',
+                            apkUrl: downloadLink,
+                            downloadUrl: downloadLink,
+                            driveLink: downloadLink,
+                            userId: currentUser.uid,
+                            userEmail: currentUser.email,
+                            userName: currentUser.displayName || currentUser.email,
+                            submittedAt: Date.now(),
+                            status: 'pending'
+                        };
+                        
+                        const pendingRef = ref(db, 'pending_apps');
+                        await push(pendingRef, pendingData);
+                        showToast('✅ App submitted for admin review!', false);
+                        
+                        document.getElementById('appName').value = '';
+                        document.getElementById('appVersion').value = '';
+                        document.getElementById('description').value = '';
+                        document.getElementById('iconUrl').value = '';
+                        document.getElementById('downloadLink').value = '';
+                        document.getElementById('customCategory').value = '';
+                        document.getElementById('whatsNewUpload').value = '';
+                        screenshotInputs = [''];
+                        renderScreenshotInputs();
+                        validateLink();
+                        clearDraft();
+                        
+                        document.getElementById('appCategory').disabled = false;
+                        document.getElementById('appCategory').classList.remove('disabled');
+                    }
+                    
+                    showScreen('home');
+                } catch (error) {
+                    console.error('Submit error:', error);
+                    showToast('Submission failed: ' + error.message, true);
+                }
+            };
+            
+            validateLink();
+        }
+        
+        // Home Screen
+        function renderHome() {
+            const featured = allApps.slice(0, 5);
+            let html = `<div class="mb-6">
+                <h2 class="text-lg font-bold flex items-center"><i class="fas fa-star text-yellow-400 mr-2"></i>Featured</h2>
+                <div class="overflow-x-auto flex space-x-3 py-2">`;
+            
+            if (featured.length > 0) {
+                featured.forEach(app => {
+                    const installedVersion = getInstalledVersion(app.id);
+                    const needsUpdate = installedVersion && installedVersion !== app.version;
+                    const buttonClass = needsUpdate ? 'btn-update' : 'bg-gradient-to-r from-cyan-500 to-blue-500';
+                    const buttonText = needsUpdate ? 'Update' : 'Get Now';
+                    const iconUrl = app.iconUrl || 'https://placehold.co/80/3b82f6/white?text=' + encodeURIComponent(app.appName?.charAt(0) || 'A');
+                    html += `<div class="min-w-[150px] box-card p-3 cursor-pointer text-center" onclick="window.openAppDetails('${app.id}')">
+                                <img src="${iconUrl}" class="w-16 h-16 rounded-2xl mx-auto mb-2 object-cover border border-cyan-500/30" onerror="this.src='https://placehold.co/80/3b82f6/white?text=App'">
+                                <p class="font-bold text-sm truncate">${app.appName || 'Unnamed'}</p>
+                                <button class="mt-2 w-full ${buttonClass} text-xs font-semibold py-1.5 rounded-full hover:scale-105 transition">${buttonText}</button>
+                             </div>`;
+                });
+            } else {
+                html += `<div class="min-w-[200px] text-gray-400">✨ No featured apps yet</div>`;
+            }
+            html += `</div></div><div class="grid grid-cols-2 gap-4"><h2 class="col-span-2 text-lg font-bold mt-2">All Apps</h2>`;
+            
+            if (allApps.length > 0) {
+                allApps.forEach(app => {
+                    const installedVersion = getInstalledVersion(app.id);
+                    const needsUpdate = installedVersion && installedVersion !== app.version;
+                    const buttonClass = needsUpdate ? 'btn-update' : 'bg-gradient-to-r from-cyan-500 to-blue-600';
+                    const buttonText = needsUpdate ? 'Update' : 'Get Now';
+                    const iconUrl = app.iconUrl || 'https://placehold.co/80/3b82f6/white?text=' + encodeURIComponent(app.appName?.charAt(0) || 'A');
+                    html += `<div class="box-card p-3 cursor-pointer text-center flex flex-col items-center" onclick="window.openAppDetails('${app.id}')">
+                                <img src="${iconUrl}" class="w-20 h-20 rounded-2xl object-cover mb-2 border border-cyan-500/30" onerror="this.src='https://placehold.co/80/3b82f6/white?text=App'">
+                                <p class="font-semibold text-sm truncate w-full">${app.appName || 'Unnamed App'}</p>
+                                <p class="text-xs text-cyan-400 mb-2">${app.category || 'General'}</p>
+                                <button class="w-full ${buttonClass} text-xs font-semibold py-1.5 rounded-full hover:scale-105 transition">${buttonText}</button>
+                             </div>`;
+                });
+            } else {
+                html += `<div class="col-span-2 text-center py-10 text-gray-400">
+                            <i class="fas fa-box-open text-5xl mb-3 text-gray-500"></i>
+                            <p>✨ No apps available yet</p>
+                            <p class="text-xs mt-2">Check back later or upload your own app!</p>
+                         </div>`;
+            }
+            html += `</div>`;
+            document.getElementById('homeScreen').innerHTML = html;
+        }
+        
+        window.renderSearch = (query) => {
+            const filtered = allApps.filter(app => 
+                app.appName?.toLowerCase().includes(query.toLowerCase()) || 
+                app.category?.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            let html = `<div class="sticky top-0 bg-[#0a0f1f]/90 backdrop-blur py-2 z-10">
+                            <div class="relative">
+                                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                                <input type="text" id="searchInput" placeholder="Search apps..." class="w-full bg-gray-800 rounded-full py-2 pl-10 pr-4 border border-gray-700 focus:border-cyan-400 outline-none" value="${query}">
+                            </div>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-4">`;
+            
+            if (filtered.length > 0) {
+                filtered.forEach(app => {
+                    const installedVersion = getInstalledVersion(app.id);
+                    const needsUpdate = installedVersion && installedVersion !== app.version;
+                    const buttonClass = needsUpdate ? 'btn-update' : 'bg-gradient-to-r from-cyan-500 to-blue-600';
+                    const buttonText = needsUpdate ? 'Update' : 'Get Now';
+                    const iconUrl = app.iconUrl || 'https://placehold.co/80/3b82f6/white?text=' + encodeURIComponent(app.appName?.charAt(0) || 'A');
+                    html += `<div class="box-card p-3 cursor-pointer text-center flex flex-col items-center" onclick="window.openAppDetails('${app.id}')">
+                                <img src="${iconUrl}" class="w-20 h-20 rounded-2xl object-cover mb-2 border border-cyan-500/30" onerror="this.src='https://placehold.co/80/3b82f6/white?text=App'">
+                                <p class="font-semibold text-sm truncate w-full">${app.appName || 'Unnamed App'}</p>
+                                <p class="text-xs text-cyan-400 mb-2">${app.category || 'General'}</p>
+                                <button class="w-full ${buttonClass} text-xs font-semibold py-1.5 rounded-full hover:scale-105 transition">${buttonText}</button>
+                             </div>`;
+                });
+            } else {
+                html += `<div class="col-span-2 text-center py-10 text-gray-400">No apps found for "${query}"</div>`;
+            }
+            html += `</div>`;
+            
+            document.getElementById('searchScreen').innerHTML = html;
+            document.getElementById('searchInput')?.addEventListener('input', (e) => window.renderSearch(e.target.value));
+        };
+        
+        window.openAppDetails = (appId) => {
+            const app = allApps.find(a => a.id === appId);
+            if (!app) {
+                showToast("App details not found", true);
+                return;
+            }
+            
+            selectedApp = app;
+            const modal = document.getElementById('appDetailsModal');
+            const detailContent = document.getElementById('detailContent');
+            const downloaded = isAppDownloaded(app.id);
+            const installedVersion = getInstalledVersion(app.id);
+            const needsUpdate = installedVersion && installedVersion !== app.version;
+            
+            let screenshotsHtml = '';
+            if (app.screenshotUrls && app.screenshotUrls.length) {
+                const validScreens = app.screenshotUrls.filter(url => url && url.trim());
+                if (validScreens.length) {
+                    screenshotsHtml = `<div><h3 class="text-sm font-semibold mb-2">Screenshots</h3><div class="screenshot-slider">${validScreens.map(url => `<img src="${url}" onerror="this.src='https://placehold.co/140x280'">`).join('')}</div></div>`;
+                }
+            }
+            
+            const whatsNewHtml = app.whatsNew ? `
+                <div class="whats-new-section">
+                    <div class="whats-new-title">
+                        <i class="fas fa-megaphone mr-1"></i> What's New in v${app.version}
+                    </div>
+                    <p class="text-sm text-gray-300">${app.whatsNew}</p>
+                </div>
+            ` : '';
+            
+            const buttonClass = needsUpdate ? 'btn-update' : (downloaded ? 'bg-gradient-to-r from-green-500 to-emerald-600' : 'bg-gradient-to-r from-cyan-500 to-blue-600');
+            const buttonText = needsUpdate ? 'Update Now' : (downloaded ? 'Open' : 'Install Now');
+            const buttonIcon = needsUpdate ? 'fa-sync-alt' : (downloaded ? 'fa-folder-open' : 'fa-download');
+            
+            const downloadBtnHtml = `<button id="dynamicDownloadBtn" class="block w-full ${buttonClass} py-3 rounded-xl font-bold text-lg text-center transition-all hover:scale-105">
+                                        <i class="fas ${buttonIcon} mr-2"></i>${buttonText}
+                                    </button>`;
+            
+            const iconUrl = app.iconUrl || 'https://placehold.co/80/3b82f6/white?text=' + encodeURIComponent(app.appName?.charAt(0) || 'A');
+            
+            detailContent.innerHTML = `
+                <div class="flex items-center space-x-4">
+                    <img src="${iconUrl}" class="w-20 h-20 rounded-2xl object-cover border-2 border-cyan-500" onerror="this.src='https://placehold.co/80/3b82f6/white?text=App'">
+                    <div>
+                        <h2 class="text-2xl font-bold">${app.appName || 'Unnamed App'}</h2>
+                        <p class="text-sm text-cyan-300">${app.developerName || app.userName || 'Nex Studio'}</p>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <i class="fas fa-check-circle text-green-400 text-xs"></i>
+                            <span class="text-xs text-gray-300">Verified by Nex Protect</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between text-sm bg-gray-800/30 p-3 rounded-xl">
+                    <span><i class="fas fa-code-branch mr-1"></i>Version: ${app.version || '1.0'}</span>
+                    <span><i class="fas fa-database mr-1"></i>Size: ${app.appSize || app.size || '24'} MB</span>
+                    <span><i class="fas fa-tag mr-1"></i>${app.category || 'General'}</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold mb-2">Description</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed">${app.description || 'No description provided'}</p>
+                </div>
+                ${whatsNewHtml}
+                ${screenshotsHtml}
+                ${downloadBtnHtml}
+                <p class="text-center text-xs text-gray-500 mt-3"><i class="fas fa-shield-alt text-green-400"></i> Secure Download • Verified Link</p>
+            `;
+            
+            modal.classList.remove('hidden');
+            
+            const btn = document.getElementById('dynamicDownloadBtn');
+            if (btn) {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    await handleDownload(app);
+                });
+            }
+        };
+        
+        function closeAppDetails() {
+            document.getElementById('appDetailsModal').classList.add('hidden');
+        }
+        window.closeAppDetails = closeAppDetails;
+        
+        function initAuthUI() {
+            const loginDiv = document.getElementById('loginFields');
+            const signupDiv = document.getElementById('signupFields');
+            
+            document.getElementById('showSignupLink').onclick = () => { loginDiv.classList.add('hidden'); signupDiv.classList.remove('hidden'); document.getElementById('authTitle').innerText='Sign Up'; };
+            document.getElementById('showLoginLink').onclick = () => { loginDiv.classList.remove('hidden'); signupDiv.classList.add('hidden'); document.getElementById('authTitle').innerText='Login'; };
+            
+            document.getElementById('doLoginBtn').onclick = async () => {
+                const email = document.getElementById('loginEmail').value;
+                const pwd = document.getElementById('loginPassword').value;
+                try {
+                    await signInWithEmailAndPassword(auth, email, pwd);
+                    closeAuthModal();
+                    showToast('Welcome back!', false);
+                } catch (e) {
+                    showToast(e.message, true);
+                }
+            };
+            
+            document.getElementById('doSignupBtn').onclick = async () => {
+                const name = document.getElementById('signupName').value;
+                const email = document.getElementById('signupEmail').value;
+                const pwd = document.getElementById('signupPassword').value;
+                try {
+                    const cred = await createUserWithEmailAndPassword(auth, email, pwd);
+                    await updateProfile(cred.user, { displayName: name });
+                    await set(ref(db, `users/${cred.user.uid}`), {
+                        uid: cred.user.uid,
+                        name: name,
+                        email: email,
+                        createdAt: Date.now(),
+                        coins: 100
+                    });
+                    closeAuthModal();
+                    showToast(`Welcome ${name}!`, false);
+                } catch (e) {
+                    showToast(e.message, true);
+                }
+            };
+            
+            document.querySelectorAll('.toggle-pwd').forEach(icon => icon.addEventListener('click', (e) => {
+                const input = icon.previousElementSibling;
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.replace('fa-eye-slash', 'fa-eye');
+                } else {
+                    input.type = 'password';
+                    icon.classList.replace('fa-eye', 'fa-eye-slash');
+                }
+            }));
+        }
+        
+        function showScreen(screenId) {
+            document.querySelectorAll('#homeScreen, #searchScreen, #uploadScreen, #profileScreen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`${screenId}Screen`).classList.remove('hidden');
+            document.querySelectorAll('[data-screen]').forEach(link => {
+                if(link.getAttribute('data-screen') === screenId) link.classList.add('active', 'text-cyan-400');
+                else link.classList.remove('active', 'text-cyan-400');
+            });
+            if(screenId === 'home') renderHome();
+            if(screenId === 'search') window.renderSearch('');
+            if(screenId === 'upload') renderUploadScreen();
+            if(screenId === 'profile') renderProfileScreen();
+        }
+        
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            const badgeSpan = document.querySelector('#userStatusBadge span');
+            if(user && badgeSpan) badgeSpan.innerText = user.displayName?.split(' ')[0] || user.email.split('@')[0];
+            else if(badgeSpan) badgeSpan.innerText = 'Guest';
+            if (user) loadUserApps();
+            if (document.getElementById('uploadScreen') && !document.getElementById('uploadScreen').classList.contains('hidden')) renderUploadScreen();
+            if (document.getElementById('profileScreen') && !document.getElementById('profileScreen').classList.contains('hidden')) renderProfileScreen();
+            
+            // Check for updates after user is authenticated (on app launch)
+            if (user) {
+                setTimeout(() => checkForAppUpdate(), 1000);
+            }
+        });
+        
+        document.querySelectorAll('[data-screen]').forEach(link => link.addEventListener('click', (e) => { e.preventDefault(); showScreen(link.getAttribute('data-screen')); }));
+        
+        loadApprovedApps();
+        initAuthUI();
+        
+        // Check for edit mode on page load
+        checkForEditMode();
+        
+        // Also check for updates even if not logged in (guest mode)
+        setTimeout(() => checkForAppUpdate(), 1500);
+        
+        window.openAppDetails = openAppDetails;
+        window.renderSearch = window.renderSearch;
+        window.addScreenshotInput = addScreenshotInput;
+        window.removeScreenshotInput = removeScreenshotInput;
+        window.closeUpdateModal = closeUpdateModal;
+        
+        console.log("✅ Nex Store User Panel Ready - App Update Modal Integrated");
+    </script>
+</body>
+</html>
